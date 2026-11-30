@@ -5,12 +5,12 @@ pipeline:
   orgIdentifier: sandboxtraining
   description: Test, package, and publish the Ghost Relay frontend image.
   tags:
-    app: sample-app
+    app: ghost-relay-arcade-sample-app
   properties:
     ci:
       codebase:
-        connectorRef: congratulations
-        repoName: sample-app
+        connectorRef: RoyGitHubConnector
+        repoName: ghost-relay-arcade-sample-app
         build: <+input>
   stages:
     - stage:
@@ -68,8 +68,8 @@ pipeline:
                       commit=$(git rev-parse HEAD)
                       docker build --pull --progress=plain --platform linux/arm64 \
                         --label "org.opencontainers.image.revision=$commit" \
-                        --label "org.opencontainers.image.source=https://github.com/congr-atul-ations/sample-app" \
-                        --tag "atltvri/sample-app:hrns-sha-$commit" .
+                        --label "org.opencontainers.image.source=https://github.com/ravitejan06/ghost-relay-arcade-sample-app.git" \
+                        --tag "ravitejan06/ghost-relay-arcade-sample-app:hrns-sha-$commit" .
               - step:
                   name: Smoke test container
                   identifier: smoke_test_container
@@ -79,7 +79,8 @@ pipeline:
                     shell: Sh
                     command: |-
                       set -eu
-                      image="atltvri/sample-app:hrns-sha-$(git rev-parse HEAD)"
+                      commit=$(git rev-parse HEAD)
+                      image="ravitejan06/ghost-relay-arcade-sample-app:hrns-sha-$commit"
                       platform=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")
                       echo "Built platform: $platform"
                       test "$platform" = linux/arm64
@@ -100,5 +101,5 @@ pipeline:
                       set -eu
                       export DOCKER_CONFIG=$(mktemp -d)
                       trap 'docker logout >/dev/null 2>&1 || true' EXIT
-                      printf '%s\n' "$DOCKERHUB_TOKEN" | docker login --username atltvri --password-stdin
-                      docker push "atltvri/sample-app:hrns-sha-$(git rev-parse HEAD)"
+                      printf '%s\n' "$DOCKERHUB_TOKEN" | docker login --username ravitejan06 --password-stdin
+                      docker push "ravitejan06/ghost-relay-arcade-sample-app:hrns-sha-$(git rev-parse HEAD)"
